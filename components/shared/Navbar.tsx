@@ -45,14 +45,14 @@ export function Navbar() {
         )}
       >
         <nav className="container-main flex items-center justify-between h-16">
-          {/* Logo */}
+          {/* Logo (invisible on desktop to hide it, but occupies same space to prevent layout shifting) */}
           <Link
             href="/"
             className={cn(
-              "font-semibold text-foreground tracking-tight",
-              "hover:text-primary transition-colors duration-150",
+              "font-semibold text-foreground tracking-tight select-none",
               "focus-visible:outline-none focus-visible:ring-2",
-              "focus-visible:ring-[hsl(var(--ring)/0.6)] rounded-[var(--radius-sm)]"
+              "focus-visible:ring-[hsl(var(--ring)/0.6)] rounded-[var(--radius-sm)]",
+              "md:invisible" // Invisible on desktop to hide but keep layout space
             )}
           >
             devana<span className="text-primary">.</span>dev
