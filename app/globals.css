@@ -1,26 +1,231 @@
 @import "tailwindcss";
 
+/* ============================================================
+   DESIGN TOKENS  —  dark mode default, light via .light class
+   next-themes adds/removes 'dark' class on <html>
+   Using HSL channels (no hsl() wrapper) so we can apply opacity
+   inline: hsl(var(--primary) / 0.4)
+   ============================================================ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* ── Dark mode (default) ── */
+  --background:         220 8% 6%;     /* #0B0C0E  near-black, blue-grey tint  */
+  --surface:            225 9% 8%;     /* #131417  card / panel                */
+  --surface-hover:      225 8% 11%;    /* #1B1D21  hover state                 */
+  --border:             225 7% 15%;    /* #24262B                               */
+  --foreground:         240 5% 96%;   /* #F5F5F7  primary text                */
+  --muted-foreground:   240 3% 60%;   /* #9A9BA1  secondary / caption         */
+  --primary:            258 56% 57%;  /* #6E56CF  violet accent               */
+  --primary-foreground: 0 0% 100%;    /* #FFFFFF                               */
+  --success:            158 64% 52%;  /* #34D399                               */
+  --warning:            43  96% 56%;  /* #FBBF24                               */
+  --danger:             0   91% 71%;  /* #F87171                               */
+  --ring:               258 56% 57%;  /* same as --primary                     */
+
+  /* ── Radii ── */
+  --radius-sm:   6px;
+  --radius-md:   10px;
+  --radius-lg:   16px;
+  --radius-full: 9999px;
 }
 
+/* Light mode — toggled by next-themes adding class="dark" on <html>
+   next-themes uses 'class' strategy, default theme = dark.
+   For light we use .light selector to keep dark as :root default. */
+.light {
+  --background:         0   0%  100%;  /* #FFFFFF                               */
+  --surface:            240 5%  97%;   /* #F7F7F8                               */
+  --surface-hover:      240 4%  94%;   /* #EFEFF1                               */
+  --border:             240 5%  90%;   /* #E5E5E7                               */
+  --foreground:         220 8%  6%;    /* #0B0C0E                               */
+  --muted-foreground:   240 3%  42%;   /* #6B6B70                               */
+  --primary:            258 60% 53%;   /* #5B3FD1  darker for AA contrast       */
+  --primary-foreground: 0   0%  100%;
+  --success:            158 64% 38%;
+  --warning:            43  96% 40%;
+  --danger:             0   72% 50%;
+  --ring:               258 60% 53%;
+}
+
+/* ============================================================
+   TAILWIND v4  —  @theme inline
+   Maps our CSS vars to Tailwind color tokens.
+   Use as: bg-background, text-primary, border-border, etc.
+   Opacity modifier works: bg-primary/40  ✓
+   ============================================================ */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Colors */
+  --color-background:         hsl(var(--background));
+  --color-surface:            hsl(var(--surface));
+  --color-surface-hover:      hsl(var(--surface-hover));
+  --color-border:             hsl(var(--border));
+  --color-foreground:         hsl(var(--foreground));
+  --color-muted-foreground:   hsl(var(--muted-foreground));
+  --color-primary:            hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-success:            hsl(var(--success));
+  --color-warning:            hsl(var(--warning));
+  --color-danger:             hsl(var(--danger));
+  --color-ring:               hsl(var(--ring));
+
+  /* Typography */
+  --font-sans: var(--font-geist-sans), "Inter", system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), "JetBrains Mono", ui-monospace, monospace;
+
+  /* Border radius (maps to rounded-sm, rounded-md, etc.) */
+  --radius-sm:   var(--radius-sm);
+  --radius-md:   var(--radius-md);
+  --radius-lg:   var(--radius-lg);
+  --radius-full: var(--radius-full);
+
+  /* Typography scale — clamp for fluid sizing */
+  --text-display: clamp(2.5rem, 5vw + 1rem, 4.5rem);   /* 40px → 72px */
+  --text-h2:      clamp(1.75rem, 3vw + 0.5rem, 2.5rem); /* 28px → 40px */
+  --text-h3:      clamp(1.25rem, 1.5vw + 0.5rem, 1.5rem);/* 20px → 24px */
+  --text-body:    1rem;      /* 16px */
+  --text-caption: 0.8125rem; /* 13px */
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ============================================================
+   BASE LAYER
+   ============================================================ */
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  html.light {
+    color-scheme: light;
+  }
+
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.6;
+    min-height: 100dvh;
+    transition: background-color 200ms ease-out, color 200ms ease-out;
+  }
+
+  /* Heading defaults */
+  h1, h2, h3, h4, h5, h6 {
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: hsl(var(--foreground));
+  }
+
+  /* Global focus ring */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring) / 0.6);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  /* Minimal scrollbar */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: var(--radius-full);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground) / 0.5);
+  }
+
+  /* Text selection */
+  ::selection {
+    background-color: hsl(var(--primary) / 0.2);
+    color: hsl(var(--foreground));
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ============================================================
+   COMPONENT LAYER  —  reusable patterns
+   ============================================================ */
+@layer components {
+  /* Container */
+  .container-main {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 1.5rem; /* 24px */
+
+    @media (min-width: 1024px) {
+      padding-inline: 4rem; /* 64px */
+    }
+  }
+
+  /* Section vertical rhythm */
+  .section-gap {
+    padding-block: 6rem; /* 96px */
+
+    @media (min-width: 1024px) {
+      padding-block: 10rem; /* 160px */
+    }
+  }
+
+  /* Section label / caption */
+  .label-mono {
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: hsl(var(--muted-foreground));
+  }
+
+  /* Card base */
+  .card-base {
+    background-color: hsl(var(--surface));
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius-lg);
+    transition: border-color 200ms ease-out,
+                transform 200ms ease-out,
+                box-shadow 200ms ease-out;
+  }
+
+  .card-base:hover {
+    border-color: hsl(var(--primary) / 0.4);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 40px -8px hsl(var(--primary) / 0.12);
+  }
+
+  /* Accent glow — only meaningful in dark mode */
+  .glow-primary {
+    box-shadow: 0 0 24px 0 hsl(var(--primary) / 0.3),
+                0 0 64px 0 hsl(var(--primary) / 0.1);
+  }
+
+  /* Gradient text utility */
+  .gradient-text {
+    background: linear-gradient(
+      135deg,
+      hsl(var(--foreground)) 0%,
+      hsl(var(--primary)) 100%
+    );
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+}
+
+/* ============================================================
+   REDUCED MOTION  —  respect user preference
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
